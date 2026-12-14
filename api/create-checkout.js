@@ -9,6 +9,8 @@ const PRICE_IDS = {
   'Greater Test': 'price_1Ta007AxtHy9SyCUhMl3HpWR',
 };
 
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL'];
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
@@ -17,19 +19,35 @@ module.exports = async (req, res) => {
   try {
     const { items } = req.body;
 
-    const line_items = items
-      .filter(item => PRICE_IDS[item.name])
-      .map(item => ({ price: PRICE_IDS[item.name], quantity: item.qty }));
+    const validItems = items.filter(item => PRICE_IDS[item.name]);
 
-    if (line_items.length === 0) {
+    if (validItems.length === 0) {
       return res.status(400).json({ error: 'No valid items in cart' });
     }
+    if (validItems.some(item => !SIZES.includes(item.size))) {
+      return res.status(400).json({ error: 'Please choose a size for every item' });
+    }
+
+    const line_items = validItems.map(item => ({ price: PRICE_IDS[item.name], quantity: item.qty }));
+
+    // e.g. "grand mum. – Size L ×1, that mum. – Size M ×2"
+    // Stored on the payment so the size shows in the Stripe dashboard and app.
+    // Stripe caps metadata values at 500 characters.
+    const orderSummary = validItems
+      .map(item => `${item.name} – Size ${item.size} ×${item.qty}`)
+      .join(', ')
+      .slice(0, 500);
 
     const origin = req.headers.origin || 'https://greaterthanapparel.co.uk';
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items,
+      metadata: { order: orderSummary },
+      payment_intent_data: {
+        description: orderSummary,
+        metadata: { order: orderSummary },
+      },
       success_url: `${origin}?checkout=success`,
       cancel_url:  `${origin}?checkout=cancelled`,
       shipping_address_collection: { allowed_countries: ['GB'] },
