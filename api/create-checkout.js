@@ -11,6 +11,20 @@ const PRICE_IDS = {
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL'];
 
+const FREE_SHIPPING_THRESHOLD = 7000; // £70.00, in pence
+const STANDARD_SHIPPING = 399;        // £3.99, in pence
+
+// Products subtotal from Stripe's own prices, so the browser can't fake it
+async function getSubtotal(items) {
+  const amounts = await Promise.all(
+    items.map(async item => {
+      const price = await stripe.prices.retrieve(PRICE_IDS[item.name]);
+      return price.unit_amount * item.qty;
+    })
+  );
+  return amounts.reduce((sum, a) => sum + a, 0);
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
@@ -38,6 +52,10 @@ module.exports = async (req, res) => {
       .join(', ')
       .slice(0, 500);
 
+    // Free delivery for test-only baskets and for orders of £70 or more
+    const isTestOnly = validItems.every(item => item.name === 'Greater Test');
+    const freeShipping = isTestOnly || (await getSubtotal(validItems)) >= FREE_SHIPPING_THRESHOLD;
+
     const origin = req.headers.origin || 'https://greaterthanapparel.co.uk';
 
     const session = await stripe.checkout.sessions.create({
@@ -55,8 +73,10 @@ module.exports = async (req, res) => {
         {
           shipping_rate_data: {
             type: 'fixed_amount',
-            fixed_amount: { amount: 399, currency: 'gbp' },
-            display_name: 'Standard Delivery (2–4 working days)',
+            fixed_amount: { amount: freeShipping ? 0 : STANDARD_SHIPPING, currency: 'gbp' },
+            display_name: freeShipping
+              ? 'Free Delivery (2–4 working days)'
+              : 'Standard Delivery (2–4 working days)',
           },
         },
       ],
