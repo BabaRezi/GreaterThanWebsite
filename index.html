@@ -151,6 +151,8 @@ section{padding:90px 5%}
 .pc-name{font-family:var(--serif);font-size:1.2rem;font-weight:500;color:var(--ink);margin-bottom:3px}
 .pc-price{font-size:0.88rem;color:var(--inkm);font-weight:500}
 [data-collection="gt"]{display:none}
+/* Test product for live checkout tests: change data-collection back to "mum" to show it */
+[data-collection="test"]{display:none}
 .pc-badge{position:absolute;top:12px;left:12px;background:var(--gold);color:#fff;
   font-size:0.57rem;letter-spacing:0.12em;text-transform:uppercase;font-weight:600;
   padding:4px 9px;border-radius:2px}
@@ -747,7 +749,7 @@ footer{padding:68px 5% 42px;background:var(--ink)}
     <div class="pc" data-collection="mum" onclick="openProduct('girl mum.','The mum. Collection','£24.99','https://static.wixstatic.com/media/3530cc_805bf26ed98d45c6ac9c5e5f7f9a8653~mv2.jpeg/v1/fill/w_980,h_1470,al_c,q_85,enc_avif/3530cc_805bf26ed98d45c6ac9c5e5f7f9a8653~mv2.jpeg')">
       <div class="pc-img"><img src="https://static.wixstatic.com/media/3530cc_805bf26ed98d45c6ac9c5e5f7f9a8653~mv2.jpeg/v1/fill/w_600,h_900,al_c,q_85,enc_avif/3530cc_805bf26ed98d45c6ac9c5e5f7f9a8653~mv2.jpeg" alt="girl mum"/><div class="pc-ov"></div><button class="btn-g pc-qa" >Choose Size</button></div>
       <div class="pc-info"><div class="pc-tag">The mum. Collection</div><div class="pc-name">girl mum.</div><div class="pc-price">£24.99</div></div>    </div>
-    <div class="pc" data-collection="mum" onclick="openProduct('Greater Test','Live Test','£1.00','')">
+    <div class="pc" data-collection="test" onclick="openProduct('Greater Test','Live Test','£1.00','')">
       <div class="pc-img" style="aspect-ratio:2/3;background:var(--cream-d);display:flex;align-items:center;justify-content:center;position:relative"><span style="font-size:0.78rem;color:var(--inkl);letter-spacing:0.06em;text-transform:uppercase;pointer-events:none">Test Item</span><div class="pc-ov"></div><button class="btn-g pc-qa" >Choose Size</button></div>
       <div class="pc-info"><div class="pc-tag">Live Test</div><div class="pc-name">Greater Test</div><div class="pc-price">£1.00</div></div>
     </div>
